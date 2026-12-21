@@ -16,7 +16,7 @@ if [[ ${1:-} != --locked ]]; then
 fi
 sha256sum --strict --quiet -c SHA256SUMS
 (cd debian/fpv && sha256sum --strict -c SHA256SUMS)
-VER='0.1.0-48~lab1'
+VER='0.1.0-48~lab2'
 debs=(debian/fpv/fpv-{platform,drone-agent,desktop}_"$VER"_*.deb)
 [[ ${#debs[@]} == 3 ]] || die 'Нужны три пакета одной версии.'
 for deb in "${debs[@]}"; do
