@@ -131,8 +131,10 @@ if [[ $(readlink -f "$enabled/default") == "$available/default" && -L $enabled/d
 fi
 ln -sfn "$available/fpv-lab.conf" "$enabled/fpv-lab.conf"
 nginx -t
-systemctl enable --now nginx
-systemctl reload nginx
+# Стандартный сайт Debian уже занял 0.0.0.0:80. При reload старый сокет
+# мешает открыть 127.0.0.1:80, хотя nginx -t и отправка сигнала успешны.
+systemctl enable nginx
+systemctl restart nginx
 echo '5/5. Проверка состояния'
 systemctl is-active fpv-api fpv-worker nginx
 check() {
@@ -142,7 +144,19 @@ check() {
     done
     curl --noproxy '*' --fail --silent --show-error --max-time 8 "$@"
 }
-check "https://$host/health/ready" | python3 -c 'import json,sys; data=json.load(sys.stdin);print(data);sys.exit(data.get("status")!="ok")'
+if ! ready=$(check "https://$host/health/ready"); then
+    die "Не удалось проверить https://$host/health/ready. Проверьте /var/log/nginx/error.log и journalctl -u fpv-api -n 30."
+fi
+python3 -c '
+import json, sys
+try:
+    data = json.load(sys.stdin)
+except json.JSONDecodeError:
+    sys.exit("Сервер вернул пустой или некорректный ответ на /health/ready.")
+print(data)
+if not isinstance(data, dict) or data.get("status") != "ok":
+    sys.exit("Сервер сообщил, что пока не готов к работе.")
+' <<< "$ready"
 check -o /dev/null "https://$host/operator/controller"
 echo "Готово. Версия $VER. Откройте https://$host в браузере этой ВМ."
 echo 'Пользователи — admin, technician, recruiter, operator, operator2, coordinator, customer.'
