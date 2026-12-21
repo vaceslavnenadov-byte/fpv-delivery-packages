@@ -158,6 +158,7 @@ if not isinstance(data, dict) or data.get("status") != "ok":
     sys.exit("Сервер сообщил, что пока не готов к работе.")
 ' <<< "$ready"
 check -o /dev/null "https://$host/operator/controller"
+python3 -I scripts/firefox-trust.py
 echo "Готово. Версия $VER. Откройте https://$host в браузере этой ВМ."
 echo 'Пользователи — admin, technician, recruiter, operator, operator2, coordinator, customer.'
 echo 'Случайный пароль выводится при создании каталога. Повторный запуск сохраняет его.'

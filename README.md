@@ -1,5 +1,7 @@
 # FPV Delivery · тестовая ВМ на Debian 13 amd64
 
+**[Команды установки, обновления, восстановления nginx и настройки Firefox ESR](docs/install-from-scratch.md)**
+
 Ветка `lab-debian13` содержит три пакета версии `0.1.0-48~lab1` и установщик для отдельной ВМ.
 За основу взяты [шаги 1–8 и 14 исходного руководства](https://github.com/vaceslavnenadov-byte/fpv-delivery-platform/blob/54fb71e22fc1a697a9cba6e3cd7436d1f844b983/docs/install-from-scratch.md).
 Требуются Git, ca-certificates, интернет, systemd и пароль root. Оба репозитория общедоступны.
@@ -22,6 +24,8 @@ su - root -c 'export GIT_TERMINAL_PROMPT=0; git clone --depth 1 -b lab-debian13 
 создаёт базы PostgreSQL `fpv` и `fpv_archive`, применяет миграции и запускает службы.
 Сайт nginx слушает только 127.0.0.1. Добавляются запись в /etc/hosts и локальный самоподписанный сертификат,
 отключается стандартная ссылка nginx на сайт default. Настройки стенда сохраняются при перезагрузке.
+Установщик проверяет сертификат nginx и добавляет его в политику Firefox ESR для этой ВМ.
+Если Firefox был открыт, полностью закройте браузер и запустите его заново.
 
 Откройте **https://fpv.dc.fpv.local** в браузере внутри ВМ. При первом запуске сохраните случайный пароль из терминала
 для `admin`, `technician`, `operator`, `operator2`, `customer`, `coordinator` и `recruiter`.
