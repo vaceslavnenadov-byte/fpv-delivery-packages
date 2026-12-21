@@ -1,8 +1,8 @@
 # FPV Delivery · установка и обновление на Debian 13
 
 Для одной тестовой ВМ Debian 13 amd64 с графическим рабочим столом, systemd и Firefox ESR из репозитория Debian.
-Команды запускайте из терминала обычного пользователя, например `vboxuser`. При запросе введите пароль
-`root` виртуальной машины. Вход в GitHub не требуется.
+Команды запускайте из терминала обычного пользователя, например `vboxuser`. При запросе sudo введите пароль своего пользователя.
+Если sudo не установлен и у вас есть пароль root, уберите префикс `sudo` и введите пароль root. Вход в GitHub не требуется.
 
 **Если сайт уже открывается с предупреждением Firefox, выполните только раздел 1.**
 Для первой установки переходите к разделу 2. Для обновления используйте раздел 3.
@@ -12,7 +12,7 @@
 Полностью выйдите из Firefox через меню «Выход» или Ctrl+Q. В терминале выполните одну команду.
 
 ```bash
-su - root -c 'cd /opt/fpv-packages && GIT_TERMINAL_PROMPT=0 git pull --ff-only && python3 -I scripts/firefox-trust.py'
+sudo su - root -c 'cd /opt/fpv-packages && GIT_TERMINAL_PROMPT=0 git pull --ff-only && python3 -I scripts/firefox-trust.py'
 ```
 
 Команда получает исправление из публичной ветки `lab-debian13` и настраивает Firefox ESR.
@@ -43,13 +43,13 @@ su - root -c 'cd /opt/fpv-packages && GIT_TERMINAL_PROMPT=0 git pull --ff-only &
 Если Git ещё не установлен, подготовьте ВМ.
 
 ```bash
-su - root -c 'apt-get update && apt-get install -y git ca-certificates'
+sudo su - root -c 'apt-get update && apt-get install -y git ca-certificates'
 ```
 
 Установка с созданием ярлыков выполняется одной командой.
 
 ```bash
-su - root -c 'export GIT_TERMINAL_PROMPT=0; git clone --depth 1 -b lab-debian13 https://github.com/vaceslavnenadov-byte/fpv-delivery-packages.git /opt/fpv-packages && bash /opt/fpv-packages/scripts/install-vm.sh' && fpv-shortcuts
+sudo su - root -c 'export GIT_TERMINAL_PROMPT=0; git clone --depth 1 -b lab-debian13 https://github.com/vaceslavnenadov-byte/fpv-delivery-packages.git /opt/fpv-packages && bash /opt/fpv-packages/scripts/install-vm.sh' && fpv-shortcuts
 ```
 
 Пакеты находятся в `/opt/fpv-packages`. Исходные скрипты APT и базовая документация находятся в `/opt/fpv-src`.
@@ -67,13 +67,13 @@ su - root -c 'export GIT_TERMINAL_PROMPT=0; git clone --depth 1 -b lab-debian13 
 секреты из `/etc/fpv/secrets` и файлы данных вместе.
 
 ```bash
-su - root -c 'cd /opt/fpv-packages && GIT_TERMINAL_PROMPT=0 git pull --ff-only && bash scripts/install-vm.sh' && fpv-shortcuts
+sudo su - root -c 'cd /opt/fpv-packages && GIT_TERMINAL_PROMPT=0 git pull --ff-only && bash scripts/install-vm.sh' && fpv-shortcuts
 ```
 
 Установщик сохраняет существующие данные и тестовые учётные записи, проверяет миграции,
 обновляет сертификат при необходимости и перезапускает службы. После завершения перезапустите Firefox.
 
-### Назначение осей и кнопок USB в версии 0.1.0-48~lab2
+### Назначение осей и кнопок USB в версии 0.1.0-48~lab3
 
 Откройте в кабинете оператора «Запросы» → [Проверка пульта](https://fpv.dc.fpv.local/operator/controller).
 Подключите пульт в режиме USB Joystick (HID), нажмите кнопку и выберите устройство по имени.
@@ -86,13 +86,24 @@ su - root -c 'cd /opt/fpv-packages && GIT_TERMINAL_PROMPT=0 git pull --ff-only &
 Профиль сохраняется в этом браузере для вашей учётной записи и модели с тем же набором входов.
 После ухода со вкладки выберите устройство заново. Настройка действует только в локальной диагностике, команды на борт не передаются.
 
+### Проверка газа, если браузер показывает его как кнопку
+
+В «Исходных показаниях USB» у каждой кнопки видно число даже при нажатии. Ось №7 и кнопка №7 являются разными входами.
+
+1. Не подключая борт, опустите газ, нажмите «Определить» в строке «Газ (Throttle)» и за 2–3 секунды плавно переместите только этот стик вверх и обратно. При наличии промежуточных значений можно также выбрать в списке «Кнопка №7 · аналог», если меняется именно она.
+2. Проверьте шкалу. Для аналоговой кнопки USB 0, 0,5 и 1 соответствуют −1 (0%), 0 (50%) и +1 (100%). При обратном направлении отметьте «Инверсия».
+3. Если весь физический ход даёт меньший, но плавный диапазон, нажмите «Новый замер», медленно пройдите оба крайних положения и проверьте минимум и максимум. Только после этого нажмите «Применить диапазон». Например, для хода 0,000…0,100 середина 0,050 станет 50%. При выходе за границы повторите замер или верните штатную шкалу.
+4. После повторного выбора устройства снова плавно проведите стик по всей шкале для проверки аналогового сигнала. Назначение и калибровка сохраняются в браузере. Смена входа газа сбрасывает калибровку.
+
+Если вход скачком меняется между 0 и 1 или перестаёт изменяться на части хода, калибровка не восстановит потерянные значения. Сравните показания с монитором каналов на пульте и проверьте, как канал выведен в USB Joystick. Показания и калибровка относятся только к локальной проверке.
+
 ## 4. Восстановление при отказе подключения к порту 443
 
 Если на шаге 5 появилось `curl: (7) Failed to connect`, хотя все три службы имеют статус
 `active`, выполните проверенную команду восстановления nginx.
 
 ```bash
-su - root -c 'nginx -t && systemctl restart nginx' && curl --noproxy '*' -fsS https://fpv.dc.fpv.local/health/ready && fpv-shortcuts
+sudo su - root -c 'nginx -t && systemctl restart nginx' && curl --noproxy '*' -fsS https://fpv.dc.fpv.local/health/ready && fpv-shortcuts
 ```
 
 Она проверяет конфигурацию, перезапускает nginx, проверяет доступность платформы и создаёт ярлыки.
@@ -109,7 +120,7 @@ curl --noproxy '*' -fsS https://fpv.dc.fpv.local/health/ready
 Если сайт не отвечает, посмотрите журнал.
 
 ```bash
-su - root -c 'tail -n 20 /var/log/nginx/error.log && journalctl -u fpv-api -n 20 --no-pager'
+sudo su - root -c 'tail -n 20 /var/log/nginx/error.log && journalctl -u fpv-api -n 20 --no-pager'
 ```
 
 [Исходная инструкция по настройке парка, допуску оператора и работе с симулятором](https://github.com/vaceslavnenadov-byte/fpv-delivery-platform/blob/54fb71e22fc1a697a9cba6e3cd7436d1f844b983/docs/install-from-scratch.md#9-первые-действия-в-интерфейсе-парк-дронов)

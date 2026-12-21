@@ -2,19 +2,19 @@
 
 **[Команды установки, обновления, восстановления nginx и настройки Firefox ESR](docs/install-from-scratch.md)**
 
-Ветка `lab-debian13` содержит три пакета версии `0.1.0-48~lab2` и установщик для отдельной ВМ.
+Ветка `lab-debian13` содержит три пакета версии `0.1.0-48~lab3` и установщик для отдельной ВМ.
 За основу взяты [шаги 1–8 и 14 исходного руководства](https://github.com/vaceslavnenadov-byte/fpv-delivery-platform/blob/54fb71e22fc1a697a9cba6e3cd7436d1f844b983/docs/install-from-scratch.md).
-Требуются Git, ca-certificates, интернет, systemd и пароль root. Оба репозитория общедоступны.
+Требуются Git, ca-certificates, интернет, systemd и права sudo. Если sudo не установлен, уберите префикс `sudo` и введите пароль root. Оба репозитория общедоступны.
 Тестовый режим использует локальный каталог пользователей. Ввод с пульта доступен для проверки в браузере.
 Команд полёта нет.
 
 ## Первая установка
 
 Откройте терминал обычного пользователя в графическом сеансе. На чистой системе без Git сначала выполните
-`su - root -c 'apt-get update && apt-get install -y git ca-certificates'`.
+`sudo su - root -c 'apt-get update && apt-get install -y git ca-certificates'`.
 
 ```bash
-su - root -c 'export GIT_TERMINAL_PROMPT=0; git clone --depth 1 -b lab-debian13 https://github.com/vaceslavnenadov-byte/fpv-delivery-packages.git /opt/fpv-packages && bash /opt/fpv-packages/scripts/install-vm.sh' && fpv-shortcuts
+sudo su - root -c 'export GIT_TERMINAL_PROMPT=0; git clone --depth 1 -b lab-debian13 https://github.com/vaceslavnenadov-byte/fpv-delivery-packages.git /opt/fpv-packages && bash /opt/fpv-packages/scripts/install-vm.sh' && fpv-shortcuts
 ```
 
 Скрипт предназначен для отдельной ВМ без существующей установки FPV, других сайтов и действующих баз FPV.
@@ -39,18 +39,18 @@ su - root -c 'export GIT_TERMINAL_PROMPT=0; git clone --depth 1 -b lab-debian13 
 проверьте конфигурацию и перезапустите nginx. После успешной проверки команда создаст ярлыки.
 
 ```bash
-su - root -c 'nginx -t && systemctl restart nginx' && curl --noproxy '*' -fsS https://fpv.dc.fpv.local/health/ready && fpv-shortcuts
+sudo su - root -c 'nginx -t && systemctl restart nginx' && curl --noproxy '*' -fsS https://fpv.dc.fpv.local/health/ready && fpv-shortcuts
 ```
 
 Это сохраняет базу и пароль первого запуска. Если сайт недоступен, проверьте журнал
-командой `su - root -c 'tail -n 20 /var/log/nginx/error.log'`.
+командой `sudo su - root -c 'tail -n 20 /var/log/nginx/error.log'`.
 
 ## Обновление этого стенда
 
 Перед обновлением сделайте снимок ВМ. Сохраняйте базы, каталог /etc/fpv/secrets и файлы данных вместе.
 
 ```bash
-su - root -c 'cd /opt/fpv-packages && GIT_TERMINAL_PROMPT=0 git pull --ff-only && bash scripts/install-vm.sh' && fpv-shortcuts
+sudo su - root -c 'cd /opt/fpv-packages && GIT_TERMINAL_PROMPT=0 git pull --ff-only && bash scripts/install-vm.sh' && fpv-shortcuts
 ```
 
 Установщик обновляет пакеты FPV через APT до версии, указанной в скрипте. Существующий пароль и ключи сохраняются.
