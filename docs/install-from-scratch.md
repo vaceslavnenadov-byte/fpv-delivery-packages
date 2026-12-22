@@ -40,17 +40,16 @@ sudo su - root -c 'cd /opt/fpv-packages && GIT_TERMINAL_PROMPT=0 git pull --ff-o
 Установщик настраивает локальный PostgreSQL 17, подписанный репозиторий APT, nginx и службы платформы.
 Он добавляет запись в /etc/hosts, заменяет стандартный сайт nginx на локальный и настраивает сертификат для Debian и Firefox ESR.
 
-Если Git ещё не установлен, подготовьте ВМ.
+Откройте терминал обычного пользователя на чистой ВМ **Debian 13 amd64** с рабочим столом.
+Вставьте всю строку и при запросе введите пароль пользователя Debian для `sudo`.
 
 ```bash
-sudo su - root -c 'apt-get update && apt-get install -y git ca-certificates'
+sudo su - root -c 'export GIT_TERMINAL_PROMPT=0 DEBIAN_FRONTEND=noninteractive && apt-get update --error-on=any && apt-get install -y --no-install-recommends git ca-certificates && git clone --depth 1 -b lab-debian13 https://github.com/vaceslavnenadov-byte/fpv-delivery-packages.git /opt/fpv-packages && bash /opt/fpv-packages/scripts/install-vm.sh' && fpv-shortcuts
 ```
 
-Установка с созданием ярлыков выполняется одной командой.
-
-```bash
-sudo su - root -c 'export GIT_TERMINAL_PROMPT=0; git clone --depth 1 -b lab-debian13 https://github.com/vaceslavnenadov-byte/fpv-delivery-packages.git /opt/fpv-packages && bash /opt/fpv-packages/scripts/install-vm.sh' && fpv-shortcuts
-```
+Команда сама установит Git и сертификаты, скачает публичную ветку `lab-debian13` с GitHub,
+запустит установщик и создаст ярлыки. Вход в GitHub и ручная загрузка файлов не нужны.
+Для загрузки нужны интернет и доступ к репозиториям Debian и GitHub.
 
 Пакеты находятся в `/opt/fpv-packages`. Исходные скрипты APT и базовая документация находятся в `/opt/fpv-src`.
 Если первый запуск прервался после клонирования, используйте раздел 3. Не удаляйте рабочие каталоги.

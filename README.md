@@ -4,7 +4,7 @@
 
 Ветка `lab-debian13` содержит три пакета версии `0.1.0-48~lab8` и установщик для отдельной ВМ.
 За основу взяты [шаги 1–8 и 14 исходного руководства](https://github.com/vaceslavnenadov-byte/fpv-delivery-platform/blob/54fb71e22fc1a697a9cba6e3cd7436d1f844b983/docs/install-from-scratch.md).
-Требуются Git, ca-certificates, интернет, systemd и права sudo. Если sudo не установлен, уберите префикс `sudo` и введите пароль root. Оба репозитория общедоступны.
+Нужны интернет, systemd и права администратора. Если sudo не установлен, уберите префикс `sudo` и введите пароль root. Оба репозитория общедоступны.
 [Проверка связи с сервером, стенд на ВМ и БК с Linux](docs/module-connection.md) доступны через «Мой парк».
 [3D-симулятор полёта и измерение задержки](docs/flight-tests.md) доступны в тестовой ВМ.
 Тестовый режим использует локальный каталог пользователей. Ввод с пульта доступен для проверки в браузере.
@@ -12,12 +12,16 @@
 
 ## Первая установка
 
-Откройте терминал обычного пользователя в графическом сеансе. На чистой системе без Git сначала выполните
-`sudo su - root -c 'apt-get update && apt-get install -y git ca-certificates'`.
+Откройте терминал обычного пользователя на чистой ВМ **Debian 13 amd64** с рабочим столом.
+Вставьте всю строку и при запросе введите пароль пользователя Debian для `sudo`.
 
 ```bash
-sudo su - root -c 'export GIT_TERMINAL_PROMPT=0; git clone --depth 1 -b lab-debian13 https://github.com/vaceslavnenadov-byte/fpv-delivery-packages.git /opt/fpv-packages && bash /opt/fpv-packages/scripts/install-vm.sh' && fpv-shortcuts
+sudo su - root -c 'export GIT_TERMINAL_PROMPT=0 DEBIAN_FRONTEND=noninteractive && apt-get update --error-on=any && apt-get install -y --no-install-recommends git ca-certificates && git clone --depth 1 -b lab-debian13 https://github.com/vaceslavnenadov-byte/fpv-delivery-packages.git /opt/fpv-packages && bash /opt/fpv-packages/scripts/install-vm.sh' && fpv-shortcuts
 ```
+
+Команда сама установит Git и сертификаты, скачает публичную ветку `lab-debian13` с GitHub,
+запустит установщик и создаст ярлыки. Вход в GitHub и ручная загрузка файлов не нужны.
+Для загрузки нужны интернет и доступ к репозиториям Debian и GitHub.
 
 Скрипт предназначен для отдельной ВМ без существующей установки FPV, других сайтов и действующих баз FPV.
 Он использует `/opt/fpv-packages` для пакетов и `/opt/fpv-src` для исходных скриптов APT и документации.
@@ -33,7 +37,7 @@ sudo su - root -c 'export GIT_TERMINAL_PROMPT=0; git clone --depth 1 -b lab-debi
 для `admin`, `technician`, `operator`, `operator2`, `customer`, `coordinator` и `recruiter`.
 Проверьте контроллер в «Мой парк» → «Подключение». Для доступа оператора подайте тестовую заявку в профиле
 и подтвердите её под `recruiter` в разделе «Допуск операторов». Далее откройте «Проверка пульта».
-Симулятор требует выпуска ключа в кабинете техника и настройки службы по шагу 10 руководства.
+Для 3D-симулятора ключ не нужен. Для проверки модуля ВМ [привяжите fpv-agent](docs/module-connection.md).
 
 ## Если установка остановилась на проверке HTTPS
 
