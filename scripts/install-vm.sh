@@ -16,7 +16,7 @@ if [[ ${1:-} != --locked ]]; then
 fi
 sha256sum --strict --quiet -c SHA256SUMS
 (cd debian/fpv && sha256sum --strict -c SHA256SUMS)
-VER='0.1.0-48~lab4'
+VER='0.1.0-48~lab5'
 debs=(debian/fpv/fpv-{platform,drone-agent,desktop}_"$VER"_*.deb)
 [[ ${#debs[@]} == 3 ]] || die 'Нужны три пакета одной версии.'
 for deb in "${debs[@]}"; do
@@ -158,6 +158,7 @@ if not isinstance(data, dict) or data.get("status") != "ok":
     sys.exit("Сервер сообщил, что пока не готов к работе.")
 ' <<< "$ready"
 check -o /dev/null "https://$host/operator/controller"
+check -o /dev/null "https://$host/operator/simulator"
 python3 -I scripts/firefox-trust.py
 echo "Готово. Версия $VER. Откройте https://$host в браузере этой ВМ."
 echo 'Пользователи — admin, technician, recruiter, operator, operator2, coordinator, customer.'
